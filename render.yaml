@@ -10,12 +10,14 @@ services:
       - key: DB_HOST
         sync: false
       - key: DB_PORT
-        value: "3306"
+        value: "4000"
       - key: DB_USER
         sync: false
       - key: DB_PASS
         sync: false
       - key: DB_NAME
+        value: ecommerce_chatbot
+      - key: DB_SSL_CA
         sync: false
       - key: ML_API_URL
         value: http://ecommerce-chatbot-ml:5000
@@ -31,10 +33,12 @@ services:
       - key: DB_HOST
         sync: false
       - key: DB_PORT
-        value: "3306"
+        value: "4000"
       - key: DB_USER
         sync: false
       - key: DB_PASS
         sync: false
       - key: DB_NAME
+        value: ecommerce_chatbot
+      - key: DB_SSL_CA
         sync: false

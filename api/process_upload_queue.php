@@ -17,7 +17,7 @@ $TIMEOUT = 300; // 5 minutes
 
 try {
     // Connect to database
-    $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME, DB_PORT);
+    $conn = connectDB();
     if ($conn->connect_error) {
         throw new Exception('Database connection failed: ' . $conn->connect_error);
     }

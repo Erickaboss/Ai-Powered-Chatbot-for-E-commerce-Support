@@ -14,8 +14,19 @@ from typing import Any, Optional
 import mysql.connector
 
 
-def get_default_db_config() -> dict:
+def get_database_ssl_config() -> dict:
+    ca_file = os.environ.get("DB_SSL_CA")
+    if not ca_file:
+        return {}
     return {
+        "ssl_ca": ca_file,
+        "ssl_verify_cert": True,
+        "ssl_verify_identity": True,
+    }
+
+
+def get_default_db_config() -> dict:
+    config = {
         "host": os.environ.get("DB_HOST", os.environ.get("CHATBOT_DB_HOST", "localhost")),
         "port": int(os.environ.get("DB_PORT", "3306")),
         "user": os.environ.get("DB_USER", os.environ.get("CHATBOT_DB_USER", "root")),
@@ -23,6 +34,8 @@ def get_default_db_config() -> dict:
         "database": os.environ.get("DB_NAME", os.environ.get("CHATBOT_DB_NAME", "ecommerce_chatbot")),
         "connection_timeout": 5,
     }
+    config.update(get_database_ssl_config())
+    return config
 
 
 class ChatMemory:

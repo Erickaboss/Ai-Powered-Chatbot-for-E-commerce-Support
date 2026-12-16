@@ -38,7 +38,7 @@ from entity_extractor import BRANDS, CATEGORY_MAP, extract_entities_combined
 extract_entities = extract_entities_combined
 from language_detector import detect_language
 
-from chatbot.memory import ChatMemory
+from chatbot.memory import ChatMemory, get_database_ssl_config
 from chatbot.recommender import (
     INFO_INTENTS,
     PRODUCT_INTENTS,
@@ -83,6 +83,7 @@ DB_CONFIG = {
     "database": os.environ.get("DB_NAME", "ecommerce_chatbot"),
     "connection_timeout": 5,
 }
+DB_CONFIG.update(get_database_ssl_config())
 
 
 # ── Model loading ───────────────────────────────────────────────
