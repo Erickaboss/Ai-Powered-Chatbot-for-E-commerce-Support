@@ -22,7 +22,7 @@ try {
     $uploadId = (int)$input['upload_id'];
     
     // Connect to database
-    $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+    $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME, DB_PORT);
     if ($conn->connect_error) {
         throw new Exception('Database connection failed');
     }

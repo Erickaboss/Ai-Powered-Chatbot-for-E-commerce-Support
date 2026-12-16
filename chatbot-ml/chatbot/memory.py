@@ -16,10 +16,11 @@ import mysql.connector
 
 def get_default_db_config() -> dict:
     return {
-        "host": os.environ.get("CHATBOT_DB_HOST", "localhost"),
-        "user": os.environ.get("CHATBOT_DB_USER", "root"),
-        "password": os.environ.get("CHATBOT_DB_PASS", ""),
-        "database": os.environ.get("CHATBOT_DB_NAME", "ecommerce_chatbot"),
+        "host": os.environ.get("DB_HOST", os.environ.get("CHATBOT_DB_HOST", "localhost")),
+        "port": int(os.environ.get("DB_PORT", "3306")),
+        "user": os.environ.get("DB_USER", os.environ.get("CHATBOT_DB_USER", "root")),
+        "password": os.environ.get("DB_PASS", os.environ.get("CHATBOT_DB_PASS", "")),
+        "database": os.environ.get("DB_NAME", os.environ.get("CHATBOT_DB_NAME", "ecommerce_chatbot")),
         "connection_timeout": 5,
     }
 

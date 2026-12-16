@@ -35,6 +35,9 @@ class EnvLoader {
                 
                 // Set environment variable
                 if (!empty($key)) {
+                    if (getenv($key) !== false) {
+                        continue;
+                    }
                     putenv("$key=$value");
                     $_ENV[$key] = $value;
                     

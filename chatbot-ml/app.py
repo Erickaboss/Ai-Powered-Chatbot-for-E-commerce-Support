@@ -68,7 +68,7 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "ecommerce-chatbot-secret")
 CORS(app)
 
-ML_API_PORT = int(os.environ.get("CHATBOT_ML_PORT", "5000"))
+ML_API_PORT = int(os.environ.get("PORT", os.environ.get("CHATBOT_ML_PORT", "5000")))
 
 # ── Confidence thresholds ─────────────────────────────────────────
 LOW_CONFIDENCE_THRESHOLD  = 0.35   # below → clarification
@@ -76,10 +76,11 @@ MID_CONFIDENCE_THRESHOLD  = 0.55   # below → route to Gemini
 
 # ── DB config ───────────────────────────────────────────────────
 DB_CONFIG = {
-    "host": "localhost",
-    "user": "root",
-    "password": "",
-    "database": "ecommerce_chatbot",
+    "host": os.environ.get("DB_HOST", "localhost"),
+    "port": int(os.environ.get("DB_PORT", "3306")),
+    "user": os.environ.get("DB_USER", "root"),
+    "password": os.environ.get("DB_PASS", ""),
+    "database": os.environ.get("DB_NAME", "ecommerce_chatbot"),
     "connection_timeout": 5,
 }
 

@@ -1,5 +1,13 @@
 # System Integration & Deployment Guide
 
+## Deploying on Render
+
+The repository includes a Render Blueprint for the PHP/Apache application. It needs a separately hosted MySQL database; MySQL does not need to be installed on your computer. Create a blank database with a cloud MySQL provider, then import `database.sql` into it using that provider's SQL console or import tool. **Only import into a new, empty database:** the script drops and recreates tables. Set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, and `DB_NAME` in Render to the connection values from your provider, and set `SITE_URL` to the public Render URL after the first deploy. `GEMINI_API_KEY` is optional.
+
+In Render, choose **New → Blueprint**, select this GitHub repository, and deploy the `render.yaml` Blueprint. The free web service may sleep when idle. The Python ML API is not included in this Blueprint: its required trained `.pkl` model files are ignored by Git and absent from the repository. The PHP chatbot can still use its database-backed responses; ML API features need those model artifacts and a separately deployed service.
+
+The sample SQL also creates a default administrator account (`admin123`). Change its password or remove that account before making the site public. Render's local filesystem is temporary, so uploaded images and runtime logs should not be treated as persistent storage.
+
 ## 🏗️ System Architecture Visualization
 
 ```

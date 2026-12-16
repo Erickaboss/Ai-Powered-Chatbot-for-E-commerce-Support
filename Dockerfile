@@ -1,26 +1,20 @@
-# PHP Development Stage
-FROM php:8.2-apache as php-dev
+# PHP application
+FROM php:8.2-apache
 
-# Install extensions
-RUN docker-php-ext-install mysqli pdo pdo_mysql
+# Install PHP extensions and system dependencies
 RUN apt-get update && apt-get install -y \
+    libcurl4-openssl-dev \
     libpng-dev \
     libonig-dev \
     libxml2-dev \
     libzip-dev \
-    zip \
-    unzip \
-    git \
     curl
+RUN docker-php-ext-install curl mbstring mysqli pdo pdo_mysql
 
-# Clear cache
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Install Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
 # Enable Apache modules
-RUN a2enmod rewrite headers ssl
+RUN a2enmod rewrite headers
 
 # Configure Apache
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
@@ -32,9 +26,9 @@ WORKDIR /var/www/html
 COPY . .
 
 # Set permissions
-RUN chown -R www-data:www-data /var/www/html \
-    && chmod -R 755 /var/www/html/storage \
-    && chmod -R 755 /var/www/html/logs
+RUN mkdir -p /var/www/html/logs /var/www/html/assets/images/chat_uploads \
+    && chown -R www-data:www-data /var/www/html/logs /var/www/html/assets/images/chat_uploads \
+    && chmod -R 755 /var/www/html/logs /var/www/html/assets/images/chat_uploads
 
 # Expose port
 EXPOSE 80

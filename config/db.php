@@ -8,10 +8,11 @@ if (file_exists(__DIR__ . '/secrets.php')) {
 }
 
 // Database configuration
-defined('DB_HOST') || define('DB_HOST', 'localhost');
-defined('DB_USER') || define('DB_USER', 'root');
-defined('DB_PASS') || define('DB_PASS', '');
-defined('DB_NAME') || define('DB_NAME', 'ecommerce_chatbot');
+defined('DB_HOST') || define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
+defined('DB_PORT') || define('DB_PORT', (int)(getenv('DB_PORT') ?: 3306));
+defined('DB_USER') || define('DB_USER', getenv('DB_USER') ?: 'root');
+defined('DB_PASS') || define('DB_PASS', getenv('DB_PASS') ?: '');
+defined('DB_NAME') || define('DB_NAME', getenv('DB_NAME') ?: 'ecommerce_chatbot');
 
 // OpenAI API Key (optional)
 define('OPENAI_API_KEY', getenv('OPENAI_API_KEY') ?: 'your-openai-api-key-here');
@@ -31,7 +32,7 @@ defined('ADMIN_PHONE') || define('ADMIN_PHONE', getenv('ADMIN_PHONE') ?: '+25078
 define('GOOGLE_CSE_KEY', defined('_GOOGLE_CSE_KEY') ? _GOOGLE_CSE_KEY : '');
 define('GOOGLE_CSE_CX',  defined('_GOOGLE_CSE_CX')  ? _GOOGLE_CSE_CX  : '');
 // Set your Gemini API key in config/secrets.php (not committed to git)
-defined('GEMINI_API_KEY') || define('GEMINI_API_KEY', defined('_GEMINI_KEY') ? _GEMINI_KEY : 'your-gemini-api-key-here');
+defined('GEMINI_API_KEY') || define('GEMINI_API_KEY', getenv('GEMINI_API_KEY') ?: (defined('_GEMINI_KEY') ? _GEMINI_KEY : ''));
 
 // ── Email config (Gmail SMTP) ─────────────────────────────────
 // Set your SMTP credentials in config/secrets.php (not committed to git)
@@ -45,7 +46,7 @@ define('SMTP_FROM_NAME', SITE_NAME);
 function getDB(): mysqli {
     static $conn = null;
     if ($conn === null) {
-        $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+        $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME, DB_PORT);
         if ($conn->connect_error) {
             die(json_encode(['error' => 'Database connection failed: ' . $conn->connect_error]));
         }
