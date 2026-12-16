@@ -239,7 +239,7 @@ try {
     if (!defined('DB_HOST')) {
         require_once __DIR__ . '/../config/db.php';
     }
-    $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+    $conn = connectDB();
     if ($conn->connect_error) {
         throw new Exception('Database connection failed');
     }

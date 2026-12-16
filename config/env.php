@@ -1,7 +1,8 @@
 <?php
 /**
  * Environment Variable Loader
- * Loads configuration from .env file
+ * Loads configuration from .env when present. Platform environment variables
+ * remain available directly through getenv().
  */
 
 class EnvLoader {
@@ -13,12 +14,8 @@ class EnvLoader {
         $path = $path ?? dirname(__DIR__) . '/.env';
         
         if (!file_exists($path)) {
-            // Fall back to .env.example if .env doesn't exist
-            $path .= '.example';
-        }
-        
-        if (!file_exists($path)) {
-            throw new Exception('.env file not found');
+            self::$loaded = true;
+            return;
         }
         
         $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
@@ -35,6 +32,9 @@ class EnvLoader {
                 
                 // Set environment variable
                 if (!empty($key)) {
+                    if (getenv($key) !== false) {
+                        continue;
+                    }
                     putenv("$key=$value");
                     $_ENV[$key] = $value;
                     

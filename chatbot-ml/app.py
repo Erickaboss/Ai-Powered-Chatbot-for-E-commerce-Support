@@ -38,7 +38,7 @@ from entity_extractor import BRANDS, CATEGORY_MAP, extract_entities_combined
 extract_entities = extract_entities_combined
 from language_detector import detect_language
 
-from chatbot.memory import ChatMemory
+from chatbot.memory import ChatMemory, get_database_ssl_config
 from chatbot.recommender import (
     INFO_INTENTS,
     PRODUCT_INTENTS,
@@ -68,7 +68,7 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "ecommerce-chatbot-secret")
 CORS(app)
 
-ML_API_PORT = int(os.environ.get("CHATBOT_ML_PORT", "5000"))
+ML_API_PORT = int(os.environ.get("PORT", os.environ.get("CHATBOT_ML_PORT", "5000")))
 
 # ── Confidence thresholds ─────────────────────────────────────────
 LOW_CONFIDENCE_THRESHOLD  = 0.35   # below → clarification
@@ -76,12 +76,14 @@ MID_CONFIDENCE_THRESHOLD  = 0.55   # below → route to Gemini
 
 # ── DB config ───────────────────────────────────────────────────
 DB_CONFIG = {
-    "host": "localhost",
-    "user": "root",
-    "password": "",
-    "database": "ecommerce_chatbot",
+    "host": os.environ.get("DB_HOST", "localhost"),
+    "port": int(os.environ.get("DB_PORT", "3306")),
+    "user": os.environ.get("DB_USER", "root"),
+    "password": os.environ.get("DB_PASS", ""),
+    "database": os.environ.get("DB_NAME", "ecommerce_chatbot"),
     "connection_timeout": 5,
 }
+DB_CONFIG.update(get_database_ssl_config())
 
 
 # ── Model loading ───────────────────────────────────────────────
@@ -207,10 +209,13 @@ def predict_svm(text: str):
     if hasattr(svm_model, "predict_proba"):
         confidence = float(np.max(svm_model.predict_proba(vec)[0]))
     else:
-        scores = svm_model.decision_function(vec)[0]
-        exp_scores = np.exp(scores - np.max(scores))
-        probs = exp_scores / exp_scores.sum()
-        confidence = float(np.max(probs))
+        scores = np.atleast_1d(svm_model.decision_function(vec)[0])
+        if scores.size == 1:
+            margin = abs(float(scores[0]))
+        else:
+            top_scores = np.partition(scores, -2)[-2:]
+            margin = float(top_scores[-1] - top_scores[-2])
+        confidence = float(1 / (1 + np.exp(-margin)))
     intent = label_encoder.inverse_transform([pred])[0]
     return intent, confidence
 

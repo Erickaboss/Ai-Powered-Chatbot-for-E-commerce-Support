@@ -1,5 +1,15 @@
 # System Integration & Deployment Guide
 
+## Deploying on Render
+
+The repository includes a Render Blueprint for the PHP/Apache application and Python ML API. It needs a separately hosted MySQL-compatible database; MySQL does not need to be installed on your computer. For TiDB Cloud, create an application database named `ecommerce_chatbot` in the TiDB SQL editor, select it, then run the complete `database.sql` file using the editor's **Run All / Execute All** action. Do not run only the statement at the cursor: the later seed and index statements depend on tables created earlier, including `products`. Remove the file's initial `CREATE DATABASE` and `USE` statements when the editor already has `ecommerce_chatbot` selected. **Only import into a new, empty database:** the script drops and recreates tables. Set `DB_HOST`, `DB_USER`, and `DB_PASS` on both Render services to your rotated TiDB credentials; the Blueprint defaults `DB_PORT` to TiDB's `4000` and `DB_NAME` to `ecommerce_chatbot`. Configure the app database user with privileges on that database.
+
+TiDB requires TLS. Download its CA certificate, add it as a secret file to **both** Render services (for example at `/etc/secrets/tidb-ca.pem`), and set `DB_SSL_CA` to that file path on both services. The PHP and Python clients verify the server certificate when this setting is present. `SITE_URL` defaults to Render's external URL; set it explicitly only if you use a custom domain. The Blueprint connects the PHP service to the ML API over Render's internal network. `GEMINI_API_KEY` is optional and can be added to either service later.
+
+In Render, choose **New → Blueprint**, select this GitHub repository, and deploy the `render.yaml` Blueprint. The free web services may sleep when idle. The ML container trains its lightweight SVM classifier from the tracked intent datasets during the build; optional BERT and semantic-search models are not bundled. The Render Blueprint starts both services independently, so set `ML_API_URL` after the ML service has a public URL.
+
+No administrator account is seeded. Register your own account, then promote it using `UPDATE users SET role = 'admin' WHERE email = 'you@example.com';` from the MySQL console. Render's local filesystem is temporary, so uploaded images and runtime logs should not be treated as persistent storage.
+
 ## 🏗️ System Architecture Visualization
 
 ```
@@ -179,19 +189,16 @@ $geminiResponse = json_decode(curl_exec($ch), true);
 - [ ] Error logging is enabled
 
 ### Configuration Files
-```php
-// config/db.php - Must have:
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');
-define('DB_PASS', 'password');
-define('DB_NAME', 'ecommerce_chatbot');
-
-// Also needs:
-define('ADMIN_EMAIL', 'admin@shopai.rw');
-define('ADMIN_PHONE', '+250XXXXXXXXX');
-define('SITE_URL', 'http://localhost:80');
-define('SITE_NAME', 'ShopAI');
-define('GEMINI_API_KEY', 'your-key-here');
+Set connection values through environment variables (or a local `.env` file):
+```dotenv
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASS=
+DB_NAME=ecommerce_chatbot
+SITE_URL=http://localhost/ecommerce-chatbot
+ML_API_URL=http://localhost:5000
+GEMINI_API_KEY=
 ```
 
 ### Database Setup
@@ -216,15 +223,15 @@ mysql -u root -p ecommerce_chatbot -e "SHOW TABLES;"
 ```bash
 cd chatbot-ml
 
-# Install dependencies
-pip install -r requirements.txt
+# Install runtime dependencies
+python -m pip install -r requirements-runtime.txt
 
-# Train models (if not trained)
-python train.py
+# Generate the classifier artifacts (required on a fresh checkout)
+python train_classifier.py
 
 # Start Flask API
 python app.py
-# Should output: Running on http://127.0.0.1:5000
+# Listens on http://0.0.0.0:5000
 ```
 
 ### Testing
@@ -242,8 +249,7 @@ curl -X POST http://localhost:5000/predict \
   -H "Content-Type: application/json" \
   -d '{"message": "show me phones"}'
 
-# Expected response:
-# {"intent": "product_search", "confidence": 0.92}
+# Expected response includes an intent and confidence score.
 ```
 
 ---

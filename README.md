@@ -1,15 +1,14 @@
 # 🎓 AI-Powered E-Commerce Chatbot with Machine Learning
 
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![PHP 8.1+](https://img.shields.io/badge/php-8.1+-purple.svg)](https://www.php.net/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![PHP 8.2+](https://img.shields.io/badge/php-8.2+-purple.svg)](https://www.php.net/)
 [![MySQL 8.0](https://img.shields.io/badge/mysql-8.0-orange.svg)](https://www.mysql.com/)
-[![ML Accuracy](https://img.shields.io/badge/ML_Accuracy-95.68%25-brightgreen.svg)]()
 [![License](https://img.shields.io/badge/license-MIT-green.svg)]()
 
 ## 🏆 Project Highlights
 
-- **🤖 Advanced AI Chatbot**: Hybrid architecture (Rule-based + Machine Learning)
-- **📊 ML Performance**: 95.68% accuracy with 4 trained models (SVM, MLP, RF, LR)
+- **🤖 AI Chatbot**: Rule-based responses with a runtime-trained SVM intent classifier
+- **📊 ML Runtime**: Classifier artifacts are built from the included intent datasets
 - **🌍 Multilingual**: English, French, Kinyarwanda support
 - **🛒 Full E-Commerce**: 118+ products, cart, orders, reviews, wishlist
 - **📈 Analytics Dashboard**: Real-time metrics, customer segmentation, ML monitoring
@@ -22,22 +21,20 @@
 ## Setup Instructions
 
 ### 1. Requirements
-- XAMPP (Apache + MySQL + PHP 8.0+)
+- XAMPP (Apache + MySQL + PHP 8.2+)
 - OpenAI API key (optional — chatbot works without it using rule-based NLP)
 
 ### 2. Installation
 1. Copy the `ecommerce-chatbot/` folder to `C:/xampp/htdocs/`
-2. Open phpMyAdmin → import `database.sql`
-3. Import the product dataset (1,161 products):
-   ```bash
-   php chatbot-ml/import_dataset.php
-   ```
-4. Edit `config/db.php` if your DB credentials differ
-5. Visit: `http://localhost/ecommerce-chatbot`
+2. Create and select the `ecommerce_chatbot` database in phpMyAdmin, then import `database.sql`
+3. Copy `.env.example` to `.env` and set your database credentials
+4. Visit: `http://localhost/ecommerce-chatbot`
 
-### 3. Admin Login
-- **Email**: `ericniringiyimana123@gmail.com`
-- **Password**: `admin123`
+### 3. Admin Account
+For security, the sample database does not create an administrator account. Register with your own email, then promote that account to admin in MySQL:
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'your-email@example.com';
+```
 
 ### 4. Purchasing Process
 The platform features a streamlined multi-step purchasing flow:
@@ -52,10 +49,7 @@ The platform features a streamlined multi-step purchasing flow:
 5. **Confirmation**: Receive an instant order summary and email confirmation.
 
 ### 5. OpenAI Integration (optional)
-Set your API key in `config/db.php`:
-```php
-define('OPENAI_API_KEY', 'sk-your-key-here');
-```
+Set `OPENAI_API_KEY` in `.env`.
 Without a key, the chatbot uses built-in rule-based responses.
 
 ## Pages

@@ -15,7 +15,7 @@ if (!isset($_SESSION['admin_id'])) {
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/metrics_collector.php';
 
-$conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+$conn = connectDB();
 if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }

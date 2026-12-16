@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: ecommerce-chatbot
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health.php
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: DB_NAME
+        value: ecommerce_chatbot
+      - key: DB_SSL_CA
+        sync: false
+      - key: ML_API_URL
+        value: http://ecommerce-chatbot-ml:5000
+
+  - type: web
+    name: ecommerce-chatbot-ml
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.ml
+    dockerContext: ./chatbot-ml
+    healthCheckPath: /health
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: DB_NAME
+        value: ecommerce_chatbot
+      - key: DB_SSL_CA
+        sync: false
