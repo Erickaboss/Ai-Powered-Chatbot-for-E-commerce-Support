@@ -98,10 +98,16 @@ CREATE TABLE chatbot_logs (
     is_guest TINYINT(1) DEFAULT 1,
     message TEXT NOT NULL,
     response TEXT NOT NULL,
+    response_source VARCHAR(32) DEFAULT 'php',
+    sentiment_score DECIMAL(3,2) DEFAULT NULL,
+    sentiment_label VARCHAR(20) DEFAULT NULL,
+    escalated TINYINT(1) DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
     INDEX idx_session (session_id),
-    INDEX idx_user (user_id)
+    INDEX idx_user (user_id),
+    INDEX idx_response_source (response_source),
+    INDEX idx_sentiment (sentiment_label)
 );
 
 CREATE TABLE reviews (
@@ -174,10 +180,6 @@ CREATE TABLE password_resets (
 -- ============================================================
 -- SEED DATA
 -- ============================================================
-
--- Admin (password: admin123)
-INSERT INTO users (name, email, password, role, phone) VALUES
-('Admin ShopAI', 'admin@shopai.rw', '$2y$10$doyuuiaaYVttOWoBnwvzZeeWqFviCv3RTbF.YhD6i3y5eNOGhqlEy', 'admin', '+250788000001');
 
 -- ============================================================
 -- CATEGORIES (10 categories)
@@ -421,7 +423,7 @@ CREATE TABLE IF NOT EXISTS product_views (
 -- Total Categories : 10
 -- Total Products   : 118 products
 -- Price Range      : 1,200 RWF — 1,850,000 RWF
--- Total Users      : 6 (1 admin + 5 customers)
+-- Total Users      : 5 sample customers (no default admin)
 -- Sample Orders    : 5
 -- Sample Reviews   : 5
 -- Currency         : Rwandan Franc (RWF)

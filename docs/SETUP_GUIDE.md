@@ -22,7 +22,7 @@ Your project has been copied to: `C:\xampp\htdocs\ecommerce-chatbot`
 
 ### **Step 3: Verify Database**
 In phpMyAdmin, you should see these tables:
-- users (6 users: 1 admin + 5 customers)
+- users (5 sample customers; no default administrator)
 - categories (10 categories)
 - products (118 products)
 - cart, cart_items
@@ -33,15 +33,16 @@ In phpMyAdmin, you should see these tables:
 ### **Step 4: Access Your E-Commerce Site**
 Open browser and visit:
 - **Main Site**: `http://localhost/ecommerce-chatbot`
-- **Admin Panel**: `http://localhost/ecommerce-chatbot/admin`
 
-### **Step 5: Login Credentials**
+### **Step 5: Create an Admin Account**
+1. Register using your own email address.
+2. In phpMyAdmin, run this query with your registered email:
+   ```sql
+   UPDATE users SET role = 'admin' WHERE email = 'your-email@example.com';
+   ```
+3. Open `http://localhost/ecommerce-chatbot/admin` and sign in.
 
-#### Admin Login:
-- **Email**: `admin@shopai.rw`
-- **Password**: `admin123`
-
-#### Test Customer Accounts:
+Sample customer accounts:
 - **Email**: `eric@gmail.com` | **Password**: `password123`
 - **Email**: `amina@gmail.com` | **Password**: `password123`
 - **Email**: `jean@gmail.com` | **Password**: `password123`
@@ -51,9 +52,7 @@ Open browser and visit:
 ## 🔧 Optional Configuration
 
 ### **Add OpenAI API Key (for GPT-3.5 fallback)**
-1. Edit: `C:\xampp\htdocs\ecommerce-chatbot\config\db.php`
-2. Find line: `define('OPENAI_API_KEY', 'your-openai-api-key-here');`
-3. Replace with: `define('OPENAI_API_KEY', 'sk-your-actual-api-key-here');`
+Set `OPENAI_API_KEY` in the project's `.env` file.
 
 **Note**: The chatbot works WITHOUT OpenAI key using rule-based NLP!
 
@@ -73,9 +72,10 @@ The Python-based ML chatbot is located in:
 `C:\xampp\htdocs\ecommerce-chatbot\chatbot-ml\`
 
 ### **To Start Flask ML API:**
-1. Open terminal in `chatbot-ml` folder
-2. Run: `python app.py`
-3. ML API will start on: `http://localhost:5000`
+1. Open a terminal in the `chatbot-ml` folder.
+2. Run `python -m pip install -r requirements-runtime.txt`.
+3. Run `python train_classifier.py` to generate the required classifier files.
+4. Run `python app.py`; the API starts on `http://localhost:5000`.
 
 ### **Auto-Start on Boot:**
 Run the included batch file as Administrator:
@@ -94,7 +94,7 @@ This will:
 
 - **Categories**: 10
 - **Products**: 118 (priced from 1,200 RWF to 1,850,000 RWF)
-- **Users**: 6 (1 admin + 5 customers)
+- **Users**: 5 sample customers; create and promote an admin account separately
 - **Sample Orders**: 5
 - **Reviews**: 5
 
@@ -137,13 +137,7 @@ This will:
 
 ### Database errors?
 - Make sure MySQL is running
-- Verify database credentials in `config/db.php`:
-  ```php
-  define('DB_HOST', 'localhost');
-  define('DB_USER', 'root');
-  define('DB_PASS', '');
-  define('DB_NAME', 'ecommerce_chatbot');
-  ```
+- Verify `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, and `DB_NAME` in `.env`.
 
 ### Chatbot not working?
 - Check browser console for JavaScript errors

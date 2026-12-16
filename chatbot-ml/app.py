@@ -208,10 +208,13 @@ def predict_svm(text: str):
     if hasattr(svm_model, "predict_proba"):
         confidence = float(np.max(svm_model.predict_proba(vec)[0]))
     else:
-        scores = svm_model.decision_function(vec)[0]
-        exp_scores = np.exp(scores - np.max(scores))
-        probs = exp_scores / exp_scores.sum()
-        confidence = float(np.max(probs))
+        scores = np.atleast_1d(svm_model.decision_function(vec)[0])
+        if scores.size == 1:
+            margin = abs(float(scores[0]))
+        else:
+            top_scores = np.partition(scores, -2)[-2:]
+            margin = float(top_scores[-1] - top_scores[-2])
+        confidence = float(1 / (1 + np.exp(-margin)))
     intent = label_encoder.inverse_transform([pred])[0]
     return intent, confidence
 

@@ -5,7 +5,7 @@ services:
     plan: free
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    healthCheckPath: /
+    healthCheckPath: /health.php
     envVars:
       - key: DB_HOST
         sync: false
@@ -17,7 +17,28 @@ services:
         sync: false
       - key: DB_NAME
         sync: false
-      - key: SITE_URL
+      - key: ML_API_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+
+  - type: web
+    name: ecommerce-chatbot-ml
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.ml
+    dockerContext: ./chatbot-ml
+    healthCheckPath: /health
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: DB_NAME
         sync: false
       - key: GEMINI_API_KEY
         sync: false

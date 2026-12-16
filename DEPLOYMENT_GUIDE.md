@@ -2,11 +2,11 @@
 
 ## Deploying on Render
 
-The repository includes a Render Blueprint for the PHP/Apache application. It needs a separately hosted MySQL database; MySQL does not need to be installed on your computer. Create a blank database with a cloud MySQL provider, then import `database.sql` into it using that provider's SQL console or import tool. **Only import into a new, empty database:** the script drops and recreates tables. Set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, and `DB_NAME` in Render to the connection values from your provider, and set `SITE_URL` to the public Render URL after the first deploy. `GEMINI_API_KEY` is optional.
+The repository includes a Render Blueprint for the PHP/Apache application and Python ML API. It needs a separately hosted MySQL database; MySQL does not need to be installed on your computer. Create a blank database with a cloud MySQL provider, then import `database.sql` into it using that provider's SQL console or import tool. If the provider does not allow database creation, select the database first and remove the `CREATE DATABASE` and `USE` statements at the top of the SQL file before importing. **Only import into a new, empty database:** the script drops and recreates tables. Set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, and `DB_NAME` on both Render services to the connection values from your provider. `SITE_URL` defaults to Render's external URL; set it explicitly only if you use a custom domain. Set `ML_API_URL` to the ML service's public Render URL after the first deploy. `GEMINI_API_KEY` is optional.
 
-In Render, choose **New → Blueprint**, select this GitHub repository, and deploy the `render.yaml` Blueprint. The free web service may sleep when idle. The Python ML API is not included in this Blueprint: its required trained `.pkl` model files are ignored by Git and absent from the repository. The PHP chatbot can still use its database-backed responses; ML API features need those model artifacts and a separately deployed service.
+In Render, choose **New → Blueprint**, select this GitHub repository, and deploy the `render.yaml` Blueprint. The free web services may sleep when idle. The ML container trains its lightweight SVM classifier from the tracked intent datasets during the build; optional BERT and semantic-search models are not bundled. The Render Blueprint starts both services independently, so set `ML_API_URL` after the ML service has a public URL.
 
-The sample SQL also creates a default administrator account (`admin123`). Change its password or remove that account before making the site public. Render's local filesystem is temporary, so uploaded images and runtime logs should not be treated as persistent storage.
+No administrator account is seeded. Register your own account, then promote it using `UPDATE users SET role = 'admin' WHERE email = 'you@example.com';` from the MySQL console. Render's local filesystem is temporary, so uploaded images and runtime logs should not be treated as persistent storage.
 
 ## 🏗️ System Architecture Visualization
 
@@ -187,19 +187,16 @@ $geminiResponse = json_decode(curl_exec($ch), true);
 - [ ] Error logging is enabled
 
 ### Configuration Files
-```php
-// config/db.php - Must have:
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');
-define('DB_PASS', 'password');
-define('DB_NAME', 'ecommerce_chatbot');
-
-// Also needs:
-define('ADMIN_EMAIL', 'admin@shopai.rw');
-define('ADMIN_PHONE', '+250XXXXXXXXX');
-define('SITE_URL', 'http://localhost:80');
-define('SITE_NAME', 'ShopAI');
-define('GEMINI_API_KEY', 'your-key-here');
+Set connection values through environment variables (or a local `.env` file):
+```dotenv
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASS=
+DB_NAME=ecommerce_chatbot
+SITE_URL=http://localhost/ecommerce-chatbot
+ML_API_URL=http://localhost:5000
+GEMINI_API_KEY=
 ```
 
 ### Database Setup
@@ -224,15 +221,15 @@ mysql -u root -p ecommerce_chatbot -e "SHOW TABLES;"
 ```bash
 cd chatbot-ml
 
-# Install dependencies
-pip install -r requirements.txt
+# Install runtime dependencies
+python -m pip install -r requirements-runtime.txt
 
-# Train models (if not trained)
-python train.py
+# Generate the classifier artifacts (required on a fresh checkout)
+python train_classifier.py
 
 # Start Flask API
 python app.py
-# Should output: Running on http://127.0.0.1:5000
+# Listens on http://0.0.0.0:5000
 ```
 
 ### Testing
@@ -250,8 +247,7 @@ curl -X POST http://localhost:5000/predict \
   -H "Content-Type: application/json" \
   -d '{"message": "show me phones"}'
 
-# Expected response:
-# {"intent": "product_search", "confidence": 0.92}
+# Expected response includes an intent and confidence score.
 ```
 
 ---
